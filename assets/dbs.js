@@ -1,4 +1,4 @@
-/* Shared pieces of the map: theme, language, basemap tiles, star symbol and signature. Same design as the Dairy City map. */
+/* Shared pieces of the map: theme, language, basemap tiles, star symbol and signature. Shared with the Dairy City map. */
 (function(){
 const C={bg:"#eceff1",ink:"#16212b",ink2:"#53606b",ink3:"#8a95a0",line:"#d3dbe2",
   GD:"#2e9d3a",GL:"#8cc43f",YE:"#f6c500",OR:"#f39021",RD:"#e0301e",blue:"#0072B2",rec:"#D55E00",grey:"#9aa3ab",navy:"#1f4e79",settle:"#4d5257",
@@ -15,16 +15,16 @@ function glow(svg,id){const f=svg.append("defs").append("filter").attr("id",id).
 const TILE_={light:"https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",dark:"https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"};
 const theme=()=>document.documentElement.dataset.theme==="light"?"light":"dark";
 (function(){let t=null;try{t=localStorage.getItem("kr_theme")}catch(e){}document.documentElement.dataset.theme=t==="light"?"light":"dark";
-  const src=document.currentScript&&document.currentScript.src;if(src){const l=document.createElement("link");l.rel="stylesheet";l.href=src.replace(/dbs\.js.*$/,"theme.css?v=1");document.head.appendChild(l)}})();
+})();
 const ICON={dark:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.7 14.6A8.5 8.5 0 0 1 9.4 3.3a8.5 8.5 0 1 0 11.3 11.3z"/></svg>',
   light:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>'};
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem("kr_theme",t)}catch(e){}
   document.querySelectorAll('image[href*="_Gray_Base"]').forEach(i=>i.setAttribute("href",i.getAttribute("href").replace(/World_(Light|Dark)_Gray_Base/,t==="light"?"World_Light_Gray_Base":"World_Dark_Gray_Base")));
-  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==="light"?"#f4f6f8":"#0b1116";themeBtn();dispatchEvent(new Event("themechange"))}
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==="light"?"#eceff1":"#262a2d";themeBtn();dispatchEvent(new Event("themechange"))}
 function themeBtn(){let b=document.getElementById("thm");if(!b){const ref=document.getElementById("langb");if(!ref)return;b=document.createElement("button");b.id="thm";b.type="button";b.className="thm";ref.parentNode.insertBefore(b,ref);b.onclick=()=>setTheme(theme()==="light"?"dark":"light")}
   const ar=document.documentElement.lang==="ar",t=theme(),nxt=t==="light"?"dark":"light";b.innerHTML=ICON[nxt];
   b.title=b.ariaLabel=ar?(nxt==="dark"?"الوضع الداكن":"الوضع الفاتح"):(nxt==="dark"?"Dark mode":"Light mode")}
-document.addEventListener("DOMContentLoaded",()=>{themeBtn();const m=document.querySelector('meta[name=theme-color]');if(m)m.content=theme()==="light"?"#f4f6f8":"#0b1116"});
+document.addEventListener("DOMContentLoaded",()=>{themeBtn();const m=document.querySelector('meta[name=theme-color]');if(m)m.content=theme()==="light"?"#eceff1":"#262a2d"});
 function tiles(g,proj,w,h,t){
   t=t||d3.zoomIdentity;const S=proj.scale(),[tx,ty]=proj.translate();
   const W=2*Math.PI*S*t.k,z=Math.max(0,Math.min(16,Math.ceil(Math.log2(W/256)))),n=2**z,ts=W/n;

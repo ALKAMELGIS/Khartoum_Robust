@@ -4,14 +4,14 @@ Which parts of Greater Khartoum stay a rebuilding priority when the damage data 
 
 **Live map:** https://alkamelgis.github.io/Khartoum_Robust/
 
-Mohamed A. Alkamel, Senior GIS Specialist, University of Khartoum. The design follows the [Dairy City map](https://github.com/ALKAMELGIS/Dairy_City_Suitability_Khartoum).
+Mohamed A. Alkamel, Senior GIS Specialist, University of Khartoum. The design follows the [Sudan exports map](https://github.com/ALKAMELGIS/Sudan_Exports), dark by default.
 
 ## What is on the map
 
 | Tab | Content |
 |---|---|
 | Priorities | Nine areas that stay among the most urgent fifth in at least 80% of simulations, and the eight cells where three damage sources agree |
-| Night light | Monthly slider, 2019 to 2026, a chart for the seven localities, and 13 layers |
+| Night light | Timeline across the screen, 2019 to 2026, a line for each locality you tick, and 13 layers |
 | Layers | Cell analysis, rasters (light, people, services, land, flood), satellite image, vector layers |
 | Weights | Choose the damage source and move four weights: the 204 most urgent cells are chosen again at once |
 
