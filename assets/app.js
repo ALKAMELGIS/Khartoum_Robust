@@ -58,7 +58,7 @@ function liveDay(L){if(L.fix)return L.fix;const hi=ago(L.lag);return day>hi?hi:d
 function drawLive(reset){if(reset||!live)gLive.selectAll("*").remove();if(!live)return;const L=LIVE(live);tileLayer(gLive,L.url,L.mz,zt,L.url.includes("{t}")?liveDay(L):null);gLive.style("opacity",+q("#op").value)}
 function mark(){document.querySelectorAll("[data-ras]").forEach(el=>el.classList.toggle("on",el.dataset.ras===(ras||live||"")));const r=q('#lives input[value="'+(live==="img"?"img":"")+'"]');if(r)r.checked=true;q("#day").parentNode.style.display=live&&!(LIVE(live)||{}).fix&&live!=="img"?"flex":"none"}
 function place(im,b){const [x0,y0]=proj([b[0],b[3]]),[x1,y1]=proj([b[2],b[1]]);return im.attr("x",x0).attr("y",y0).attr("width",x1-x0).attr("height",y1-y0).attr("preserveAspectRatio","none").style("opacity",+q("#op").value)}
-function drawRas(){gRas.selectAll("*").remove();const R=ras&&CAT.rasters.find(r=>r.id===ras);if(ras==="frame")place(gRas.append("image").attr("id","fr"),D.night.b).attr("href",`data/ntl/${D.night.months[mi]}.png`);else if(R)place(gRas.append("image"),R.b).attr("href","data/"+R.src).attr("class",R.kind==="k"?"px":null);mark();legend()}
+function drawRas(){gRas.selectAll("*").remove();const R=ras&&CAT.rasters.find(r=>r.id===ras);if(ras==="frame")place(gRas.append("image").attr("id","fr"),D.night.b).attr("href",`data/ntl/${D.night.months[mi]}.png?v=2`);else if(R)place(gRas.append("image"),R.b).attr("href","data/"+R.src+"?v=2").attr("class",R.kind==="k"?"px":null);mark();legend()}
 function setRas(id){const L=id&&LIVE(id);live=L?id:null;ras=L?null:id;if(id&&id!=="img")hexMode="0";if(id!=="frame")stop();if(L&&L.from){q("#day").min=L.from;q("#day").max=ago(L.lag);q("#day").value=liveDay(L)}drawLive(true);drawRas();paintHex()}
 q("#op").oninput=()=>{gRas.selectAll("image").style("opacity",+q("#op").value);gLive.style("opacity",+q("#op").value)};
 q("#day").onchange=e=>{if(e.target.value){day=e.target.value;drawLive(true);legend()}};
@@ -67,7 +67,7 @@ function paintHex(){gHex.style("display",hexMode==="0"?"none":null);const over=r
   q("#hexopts").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===hexMode));legend()}
 
 /* ---------- vectors ---------- */
-async function loadVec(V){return VEC[V.id]||(VEC[V.id]=await(await fetch("data/"+V.src)).json())}
+async function loadVec(V){return VEC[V.id]||(VEC[V.id]=await(await fetch("data/"+V.src+"?v=2")).json())}
 const pt=f=>proj(f.geometry.coordinates),ORDER=["nile","localities","roads2","roads","care","fixed40","reopen","new50","new80","bridges"];
 const ST={"tested open or closed":"جُرّب مفتوحًا ومغلقًا","taken as open":"اعتُبر مفتوحًا"},BN={Halfaya:"الحلفايا",Shambat:"شمبات",Omdurman:"أم درمان",Inqaz:"الإنقاذ",Tuti:"توتي","Mak Nimr":"المك نمر","Blue Nile":"النيل الأزرق",Cooper:"كوبر",Manshiya:"المنشية",Soba:"سوبا"};
 function props(V,f){const p=f.properties||{},r=[];if(V.id==="localities")return"";if(p.name)r.push(T(p.name,BN[p.name]||p.name));if(p.status)r.push(T(p.status,ST[p.status]));if(p.share!=null)r.push(T(`Chosen in ${p.share}% of the runs in which it is available`,`يُختار في ${p.share}% من التجارب التي يكون فيها متاحًا`));if(p.people)r.push(T(`${fint(p.people)} people within 1.2 km before the war`,`${fint(p.people)} نسمة ضمن 1.2 كم قبل الحرب`));return `<b>${T(V.en,V.ar)}</b>`+r.join("<br>")}
@@ -109,8 +109,8 @@ const PLAY='<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor
 function btn(){q("#play").innerHTML=timer?PAUSE:PLAY;q("#play").ariaLabel=timer?T("Pause","إيقاف مؤقت"):T("Play the months","تشغيل الأشهر")}
 function stop(){if(timer){clearInterval(timer);timer=null}btn()}
 function setMonth(i){mi=i;const N=D.night,m=N.months[i];q("#mon").value=i;q("#monl").textContent=AR?`${+m.slice(5)}/${m.slice(0,4)}`:mlab(m);q("#mon").setAttribute("aria-valuetext",mlab(m));q("#nbig").innerHTML=ltr(Math.round(N.idx[nz][i])+"<small>%</small>");q("#nbig").style.setProperty("--bcol","#ffd166");
-  q("#nsub").innerHTML=T(`of its 2022 light in <b>${LN(nz)}</b>, ${mlab(m)}`,`من إضاءة عام 2022 في <b>${LN(nz)}</b>، ${mlab(m)}`)+(m==="2026-12"?T(" (nights to 22 December)"," (حتى ليلة 22 ديسمبر)"):"");if(ras==="frame"){gRas.select("#fr").attr("href",`data/ntl/${m}.png`);legend()}drawChart()}
-q("#play").onclick=()=>{if(timer)return stop();if(ras!=="frame")setRas("frame");if(mi>=D.night.months.length-1)setMonth(0);D.night.months.forEach(m=>{new Image().src=`data/ntl/${m}.png`});timer=setInterval(()=>{if(mi>=D.night.months.length-1)return stop();setMonth(mi+1)},260);btn()};
+  q("#nsub").innerHTML=T(`of its 2022 light in <b>${LN(nz)}</b>, ${mlab(m)}`,`من إضاءة عام 2022 في <b>${LN(nz)}</b>، ${mlab(m)}`)+(m==="2026-12"?T(" (nights to 22 December)"," (حتى ليلة 22 ديسمبر)"):"");if(ras==="frame"){gRas.select("#fr").attr("href",`data/ntl/${m}.png?v=2`);legend()}drawChart()}
+q("#play").onclick=()=>{if(timer)return stop();if(ras!=="frame")setRas("frame");if(mi>=D.night.months.length-1)setMonth(0);D.night.months.forEach(m=>{new Image().src=`data/ntl/${m}.png?v=2`});timer=setInterval(()=>{if(mi>=D.night.months.length-1)return stop();setMonth(mi+1)},260);btn()};
 q("#mon").oninput=e=>{stop();if(ras!=="frame")setRas("frame");setMonth(+e.target.value)};
 function drawChart(){const el=d3.select("#chart");el.selectAll("*").remove();const w=el.node().getBoundingClientRect().width;if(!w||!D)return;const h=170,N=D.night,n=N.months.length,x=d3.scaleLinear([0,n-1],[30,w-8]),y=d3.scaleLinear([0,160],[h-20,10]),ln=d3.line().x((v,i)=>x(i)).y(v=>y(Math.min(160,v)));
   [0,50,100,150].forEach(v=>{el.append("line").attr("x1",30).attr("x2",w-8).attr("y1",y(v)).attr("y2",y(v)).style("stroke","var(--line)");el.append("text").attr("x",25).attr("y",y(v)+4).attr("text-anchor","end").style("font","11px var(--sans)").style("fill","var(--ink3)").text(v)});
@@ -147,7 +147,7 @@ function buildPanels(){
   const SN={weights:["Weights","الأوزان"],source:["Damage source","مصدر الضرر"],flood:["Flood rule","قاعدة الفيضان"],scoring:["Scoring","طريقة التقييم"],facilities:["Facilities","المرافق"],population:["Population","السكان"],bridges:["Bridges","الجسور"]};q("#sens").innerHTML=bars(Object.entries(SN).map(([k,v])=>[T(...v),D.sens.free[k]]),100,"#7c6fd0")+`<p class="sub" style="font-size:12.5px">${T("Share of the variation each unknown takes part in when weights are free. Shares overlap.","نسبة التباين التي يشارك فيها كل عامل مجهول عندما تكون الأوزان حرة. النسب متداخلة.")}</p>`;
   BASE=topSet("mean",[1,1,1,1]);rerank()}
 
-Promise.all([DB.load(""),fetch("data/layers/layers.json").then(r=>r.json())]).then(([d,cat])=>{D=d;CAT=cat;svg=d3.select("#map");const r=svg.node().getBoundingClientRect();W=r.width;H=r.height;
+Promise.all([DB.load(""),fetch("data/layers/layers.json?v=2").then(r=>r.json())]).then(([d,cat])=>{D=d;CAT=cat;svg=d3.select("#map");const r=svg.node().getBoundingClientRect();W=r.width;H=r.height;
   const mob=W<=820,bx=mob?[[10,10],[W-10,H-10]]:(AR?[[320,70],[W-460,H-50]]:[[460,70],[W-320,H-50]]);proj=d3.geoMercator().fitExtent(bx,D.loc);path=d3.geoPath(proj);
   gMap=svg.append("g");tg=DB.basemap(gMap,proj,path,D.loc.geometry,W,H,"g2");gLive=gMap.append("g");gRas=gMap.append("g");gHex=gMap.append("g");
   gHex.selectAll("path").data(D.hex).join("path").attr("d",h=>{const p={type:"Polygon",coordinates:[h.g]};if(d3.geoArea(p)>1)p.coordinates=[h.g.slice().reverse()];return path(p)}).style("stroke","var(--bg)").attr("stroke-width",.4).attr("vector-effect","non-scaling-stroke")

@@ -23,7 +23,7 @@ RES=60; W=int((x1-x0)/RES); Hh=int((y1-y0)/RES); GT=from_bounds(x0,y0,x1,y1,W,Hh
 def warp(a,t,rs,nod=np.nan,crs=32636,gt=GT,sh=(Hh,W)):
     o=np.full(sh,nod,'f4'); reproject(a.astype('f4'),o,src_transform=t,src_crs=crs,dst_transform=gt,dst_crs=3857,resampling=rs,src_nodata=np.nan,dst_nodata=nod); return o
 def cont(id,g,en,ar,den,dar,a,lo,hi,stops,lab,unit,log=False,fade=0):
-    f=(lambda v:np.log(np.maximum(v,1e-6))) if log else (lambda v:v); q=np.clip((f(a)-f(lo))/(f(hi)-f(lo)),0,1); idx=np.where(np.isfinite(a)&inside,1+np.round(np.nan_to_num(q)*63),0); al=[min(255,int(255*min(1,(i+1)/fade))) if fade else 255 for i in range(64)]
+    f=(lambda v:np.log(np.maximum(v,1e-6))) if log else (lambda v:v); q=np.clip((f(a)-f(lo))/(f(hi)-f(lo)),0,1); idx=np.where(np.isfinite(a)&inside,1+np.round(np.nan_to_num(q)*63),0); al=[int(255*min(1,i/fade)) if fade else 255 for i in range(64)]
     png(S+f'layers/{id}.png',idx,ramp(stops),al); CAT['rasters'].append(dict(id=id,g=g,en=en,ar=ar,den=den,dar=dar,src=f'layers/{id}.png',b=BB,kind='c',stops=stops,lab=lab,unit=unit))
 def cls(id,g,en,ar,den,dar,a,C):
     idx=np.zeros((Hh,W)); 
@@ -47,7 +47,7 @@ fs=sorted(glob.glob(N4+'tiles/*.png')); A=[]
 for f in fs: a=np.hstack([np.array(Image.open(q).convert('RGBA')) for q in (f.replace('tiles/','tiles150/'),f)]); g=lut[a[...,0]].astype('f4'); g[(a[...,3]==0)|(a[...,0]!=a[...,1])]=np.nan; A.append(g)
 A=np.array(A); mon=np.array([f[-14:-7] for f in fs]); MO=sorted(set(mon)); M=np.array([np.nanmedian(A[mon==q],0) for q in MO])
 c0,c1=int((x0-TB[0])/(n/256)),int(np.ceil((x1-TB[0])/(n/256))); r0,r1=int((TB[3]-y1)/(n/256)),int(np.ceil((TB[3]-y0)/(n/256))); px=n/256; FB=(TB[0]+c0*px,TB[3]-r1*px,TB[0]+c1*px,TB[3]-r0*px); M=M[:,r0:r1,c0:c1]; ft=from_bounds(*FB,c1-c0,r1-r0); fin=rf.rasterize([(gpd.GeoSeries([area],crs=32636).to_crs(3857).iloc[0],1)],M.shape[1:],transform=ft,all_touched=True)==1
-for q,a in zip(MO,M): v=np.clip(np.log(np.maximum(a,1e-6)/.5)/np.log(38.2/.5),0,1); png(S+f'ntl/{q}.png',np.where(np.isfinite(a)&fin,1+np.round(np.nan_to_num(v)*63),0),ramp(NS),[min(255,int(255*(i+1)/14)) if a_ else 255 for i,a_ in zip(range(64),[1]*14+[0]*50)])
+for q,a in zip(MO,M): v=np.clip(np.log(np.maximum(a,1e-6)/.5)/np.log(38.2/.5),0,1); png(S+f'ntl/{q}.png',np.where(np.isfinite(a)&fin,1+np.round(np.nan_to_num(v)*63),0),ramp(NS),[int(255*i/14) if a_ else 255 for i,a_ in zip(range(64),[1]*14+[0]*50)])
 st=np.load(D+'settled_pub.npy').astype('f4'); sm=np.nan_to_num(warp(st,U30,Resampling.average,gt=ft,sh=M.shape[1:]))>.3; L3=loc.to_crs(3857); ser={}; g=pd.read_csv(D+'gee/ntl.csv'); g=g[g.cf_cvg>3]; cor={}
 for nme,geo in zip(LN,L3.geometry): z=(rf.rasterize([(geo,1)],M.shape[1:],transform=ft)==1)&sm; v=pd.Series(np.nanmean(M[:,z],1),index=MO); ser[nme]=v; cor[nme]=float(pd.concat([v,g[g.n==nme].set_index('d').avg_rad],axis=1).dropna().corr().iloc[0,1])
 allv=pd.Series(np.nanmean(M[:,sm],1),index=MO); print('NASA vs monthly composites r',{k_:round(v,2) for k_,v in cor.items()}); ix={k_:(v/v[[q for q in MO if q[:4]=='2022']].median()*100).round(1).tolist() for k_,v in ser.items()}
@@ -89,7 +89,7 @@ def vec(id,g,en,ar,gdf,s,cols=(),tol=0):
     q=gdf.to_crs(32636).copy()
     if tol: q['geometry']=q.simplify(tol)
     q=q.to_crs(4326)[list(cols)+['geometry']]; q['geometry']=set_precision(q.geometry.values,1e-5); q=q[~q.is_empty]; json.dump(json.loads(q.to_json(drop_id=True)),open(S+f'layers/{id}.geojson','w'),ensure_ascii=False,separators=(',',':')); CAT['vectors'].append(dict(id=id,g=g,en=en,ar=ar,src=f'layers/{id}.geojson',s=s,n=len(q)))
-lo=loc.copy(); lo['name']=[NMS[k_][0] for k_ in LN]; vec('localities','admin','Locality boundaries','حدود المحليات',lo,dict(t='line',c='#8a95a0',w=1,dash='4 3'),['name'],40)
+lo=gpd.GeoDataFrame(geometry=[loc.simplify(40).boundary.union_all().difference(fr.iloc[0].boundary.buffer(120))],crs=32636); vec('localities','admin','Locality boundaries','حدود المحليات',lo,dict(t='line',c='#8a95a0',w=1,dash='4 3'))   # without the edge of the study window
 wa=(U==1)&(L>0); sh=[(g_,v) for g_,v in rf.shapes(wa.astype('u1'),mask=wa,transform=U30)]; from shapely.geometry import shape; wg=gpd.GeoDataFrame(geometry=[shape(g_) for g_,_ in sh],crs=32636); wg=wg[wg.area>1e5]; wg['geometry']=wg.intersection(fr.iloc[0]); vec('nile','water','Nile and open water','النيل والمياه المفتوحة',gpd.GeoDataFrame(geometry=[wg.union_all()],crs=32636),dict(t='poly',c='#3d8bd9',o=.75),(),35)
 ne=np.load(D+'net.npz'); from shapely.geometry import LineString; from shapely.ops import linemerge
 for id,cl_,en,ar,wd in(('roads',['trunk','primary'],'Trunk and primary roads','الطرق السريعة والرئيسية',1.3),('roads2',['secondary'],'Secondary roads','الطرق الثانوية',.7)):
